@@ -5,3 +5,5 @@ __pycache__/
 data/raw/*.csv
 warehouse/
 logs/
+# Docker volume data
+docker/
