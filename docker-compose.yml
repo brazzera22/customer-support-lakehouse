@@ -1,0 +1,34 @@
+version: "3.8"
+
+services:
+  # 1. Data Processing & Lakehouse Layer (PySpark + Apache Iceberg)
+  spark-iceberg:
+    image: tabulario/spark-iceberg:latest
+    container_name: lakehouse-spark
+    environment:
+      - AWS_ACCESS_KEY_ID=admin
+      - AWS_SECRET_ACCESS_KEY=password
+      - AWS_REGION=us-east-1
+      - DATA_PATH=${DATA_PATH}
+    volumes:
+      - ./data:/opt/spark-data
+      - ./scripts:/opt/spark-scripts
+    ports:
+      - "8889:8888" # Jupyter Notebook (opsional)
+      - "8080:8080" # Spark Master UI
+    mem_limit: 2g
+
+  # 2. OLAP Database (ClickHouse)
+  clickhouse:
+    image: clickhouse/clickhouse-server:latest
+    container_name: lakehouse-clickhouse
+    environment:
+      - CLICKHOUSE_DB=${CLICKHOUSE_DB}
+      - CLICKHOUSE_USER=${CLICKHOUSE_USER}
+      - CLICKHOUSE_PASSWORD=${CLICKHOUSE_PASSWORD}
+    volumes:
+      - ./docker/clickhouse_data:/var/lib/clickhouse
+    ports:
+      - "8123:8123" # HTTP interface
+      - "9000:9000" # Native TCP
+    mem_limit: 1536m

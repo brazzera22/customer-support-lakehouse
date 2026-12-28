@@ -7,6 +7,7 @@ def create_spark_session():
         SparkSession.builder
         .appName("CustomerSupportLakehouseETL")
         .config("spark.sql.extensions", "org.apache.iceberg.spark.extensions.IcebergSparkSessionExtensions")
+        .config("spark.sql.defaultCatalog", "local")
         .config("spark.sql.catalog.local", "org.apache.iceberg.spark.SparkCatalog")
         .config("spark.sql.catalog.local.type", "hadoop")
         .config("spark.sql.catalog.local.warehouse", "/opt/spark-data/warehouse")
@@ -19,7 +20,14 @@ def run_etl():
 
     raw_path = os.getenv("DATA_PATH", "/opt/spark-data/raw/customer_support_tickets.csv")
     print(f"[EXTRACT] Reading CSV from {raw_path}...")
-    df_raw = spark.read.option("header", "true").option("inferSchema", "true").csv(raw_path)
+    df_raw = (
+        spark.read
+        .option("header", "true")
+        .option("inferSchema", "true")
+        .option("multiLine", "true")
+        .option("escape", '"')
+        .csv(raw_path)
+    )
 
     print("[TRANSFORM] Cleaning and standardizing columns...")
     for c in df_raw.columns:
