@@ -32,3 +32,19 @@ services:
       - "8123:8123" # HTTP interface
       - "9000:9000" # Native TCP
     mem_limit: 1536m
+
+  # 3. Monitoring & Visualization (Grafana)
+  grafana:
+    image: grafana/grafana-oss:latest
+    container_name: lakehouse-grafana
+    environment:
+      - GF_SECURITY_ADMIN_USER=admin
+      - GF_SECURITY_ADMIN_PASSWORD=admin
+      - GF_INSTALL_PLUGINS=grafana-clickhouse-datasource
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./docker/grafana_data:/var/lib/grafana
+    depends_on:
+      - clickhouse
+    mem_limit: 512m
