@@ -28,3 +28,10 @@ customer-support-lakehouse/
 ├── .env                      # Konfigurasi environment (tidak di-commit)
 └── .gitignore
 ```
+
+Ringkasan Hasil Data (8.469 Tiket)Ticket StatusTotalPending Customer Response2,881Open2,819Closed2,769Total8,469Cara Menjalankan ProyekClone repository & siapkan .env:Bashgit clone [https://github.com/brazzera22/customer-support-lakehouse.git](https://github.com/brazzera22/customer-support-lakehouse.git)
+cd customer-support-lakehouse
+Letakkan file customer_support_tickets.csv di dalam folder data/raw/.Jalankan Docker Compose:Bashdocker compose up -d
+Jalankan ETL PySpark → Apache Iceberg:Bashdocker exec -it lakehouse-spark spark-submit /opt/spark-scripts/01_etl_iceberg.py
+Load Data ke ClickHouse OLAP:Bashdocker exec -it lakehouse-spark spark-submit /opt/spark-scripts/02_load_clickhouse.py
+Buka Grafana Dashboard:Akses http://localhost:3000 (default login: admin / admin), tambahkan data source ClickHouse (clickhouse:9000, database support_analytics), dan buat panel KPI.
